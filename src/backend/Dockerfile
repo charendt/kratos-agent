@@ -4,7 +4,7 @@ WORKDIR /app
 
 # Install system dependencies and Node.js 20 (required for Copilot CLI and MCP servers)
 # Use NodeSource binary to avoid the heavy Debian nodejs+npm apt packages
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
+RUN apt-get update && apt-get install -y --no-install-recommends curl git \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* \
     && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
@@ -12,6 +12,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl \
 
 RUN npm install -g @github/copilot faker-mcp-server \
     && rm -rf /root/.npm /tmp/*
+
+# Install the APM (Agent Package Manager) CLI used to materialise remote
+# skills / prompts / instructions / agents into each use-case directory.
+RUN pip install --no-cache-dir apm-cli \
+    && apm --version
 
 # Install Playwright Chromium and its system dependencies for PDF rendering
 RUN npx -y playwright install --with-deps chromium \
